@@ -1,2 +1,2 @@
 """reelcut - turn a long talking-head recording into a clean 9:16 rough cut."""
-__version__ = "0.1.0"
+__version__ = "0.2.0"

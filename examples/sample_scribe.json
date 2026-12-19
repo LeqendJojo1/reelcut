@@ -1,0 +1,7 @@
+{"language_code": "deu", "words": [
+ {"text": "Hallo", "start": 0.0, "end": 0.4, "type": "word"}, {"text": " ", "start": 0.4, "end": 0.45, "type": "spacing"},
+ {"text": "ich", "start": 0.45, "end": 0.6, "type": "word"}, {"text": "bin", "start": 0.6, "end": 0.8, "type": "word"}, {"text": "Tom...", "start": 0.8, "end": 1.2, "type": "word"},
+ {"text": "Hallo", "start": 2.2, "end": 2.6, "type": "word"}, {"text": "ich", "start": 2.65, "end": 2.8, "type": "word"}, {"text": "bin", "start": 2.8, "end": 3.0, "type": "word"}, {"text": "Tom", "start": 3.0, "end": 3.3, "type": "word"},
+ {"text": "ähm", "start": 4.3, "end": 4.6, "type": "word"}, {"text": "Ich", "start": 4.7, "end": 4.85, "type": "word"}, {"text": "backe", "start": 4.85, "end": 5.2, "type": "word"}, {"text": "Brot", "start": 5.2, "end": 5.6, "type": "word"},
+ {"text": "seit", "start": 5.6, "end": 5.8, "type": "word"}, {"text": "zwanzig", "start": 5.8, "end": 6.2, "type": "word"}, {"text": "Jahren.", "start": 6.2, "end": 6.7, "type": "word"}
+]}
