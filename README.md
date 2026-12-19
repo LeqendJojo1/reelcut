@@ -52,8 +52,17 @@ reelcut capcut take.mp4 take.json --name "Monday video"
 
 reelcut clones one of your own CapCut projects as a template (the newest one with a
 video clip, or `--template NAME`), drops its old clips, texts and looks, and lays every
-kept take on the timeline with a gentle punch-in on every other cut (`--punch 1`
-turns that off). Open CapCut and do the fine cut there. An `.srt` lands next to the
+kept take on the timeline with real CapCut keyframe moves (`--motion`):
+
+| `--motion` | what you get |
+|---|---|
+| `mix` (default) | slow eased push-ins, punch-ins, pull-outs and drifts in turn, plus a quick 0.5 s zoom on questions and numbers |
+| `push` | a slow push-in on every clip (`--zoom 1.08`) |
+| `snap` | the quick 0.5 s zoom on every clip |
+| `punch` | static punch-in on every other cut (`--punch 1.12`) |
+| `none` | no moves |
+
+The keyframes use CapCut's own "smooth in and out" curve, so you can tweak every move in CapCut. Open CapCut and do the fine cut there. An `.srt` lands next to the
 video for CapCut's subtitle import. reelcut refuses to write while CapCut is running,
 because CapCut rewrites the project when it quits.
 

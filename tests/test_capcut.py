@@ -1,7 +1,9 @@
 import json
 import os
 
-from reelcut.capcut import build_content, fit_scale, write_project
+from reelcut.capcut import FRAME, build_content, fit_scale, is_strong, motion, write_project
+from reelcut.takes import Phrase
+from reelcut.transcript import Word
 from reelcut.takes import Clip
 
 
@@ -28,7 +30,8 @@ def test_fit_scale():
 
 
 def test_build_content():
-    c = build_content(_template(), "D:/new.mp4", _clips(), 1080, 1920, 60.0, punch=1.1, timeline_id="NEW")
+    c = build_content(_template(), "D:/new.mp4", _clips(), 1080, 1920, 60.0, punch=1.1, timeline_id="NEW",
+                      style="punch")
     assert c["id"] == "NEW"
     assert [t["type"] for t in c["tracks"]] == ["video"]
     segs = c["tracks"][0]["segments"]
@@ -77,3 +80,37 @@ def test_write_project(tmp_path):
     assert json.loads((tpl / "draft_content.json").read_text(encoding="utf-8")) == t
     assert os.path.basename(write_project("D:/new.mp4", _clips(), "cut", 1080, 1920, 60.0,
                                           root=str(root), check_running=False)) == "cut (2)"
+
+
+def _clip_with(text):
+    return Clip(0, 1, 0, Phrase([Word(w, 0.0, 1.0) for w in text.split()]) if text is not None else None)
+
+
+def test_strong_lines():
+    assert is_strong(_clip_with("Wer sagt das noch?"))
+    assert is_strong(_clip_with("50 Betriebe angerufen"))
+    assert not is_strong(_clip_with("Ein Haus verkauft man nicht im Sommer."))
+    assert not is_strong(_clip_with(None))
+
+
+def test_motion_keyframes():
+    c = build_content(_template(), "D:/new.mp4", _clips(), 1080, 1920, 60.0, timeline_id="N", style="mix")
+    segs = c["tracks"][0]["segments"]
+    push = segs[0]["common_keyframes"]
+    assert [k["property_type"] for k in push] == ["KFTypeScaleX"]
+    a, b = push[0]["keyframe_list"]
+    assert a["time_offset"] == 1_000_000                      # source time, clip start
+    assert b["time_offset"] == 2_500_000 - FRAME               # one frame before the end
+    assert a["curveType"] == b["curveType"] == "FreeCurveInOut"
+    assert a["right_control"]["x"] > 0 and b["left_control"]["x"] < 0
+    assert a["values"] == [1.0] and b["values"][0] > 1.0
+    assert segs[1]["common_keyframes"] == [] and segs[1]["clip"]["scale"]["x"] > 1.0   # punch-in
+    pull = segs[2]["common_keyframes"][0]["keyframe_list"]
+    assert pull[0]["values"][0] > pull[1]["values"][0]        # pull-out
+
+
+def test_snap_zoom_is_half_a_second():
+    _, kfs = motion(0, _clip_with("Was?"), 10_000_000, 3_000_000, 1.0, style="mix")
+    pts = kfs[0]["keyframe_list"]
+    assert pts[1]["time_offset"] - pts[0]["time_offset"] == 500_000
+    assert motion(0, _clip_with("x"), 0, 1_000_000, 1.0, style="none") == (1.0, [])

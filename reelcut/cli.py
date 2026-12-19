@@ -110,7 +110,7 @@ def cmd_capcut(o):
     canvas = (1920, 1080) if o.landscape else (1080, 1920)
     name = o.name or os.path.splitext(os.path.basename(video))[0] + " reelcut"
     proj = write_project(video, clips, name, w, h, dur, root=o.capcut_root, template=o.template,
-                         canvas=canvas, punch=o.punch)
+                         canvas=canvas, punch=o.punch, style=o.motion, zoom=o.zoom)
     if not o.no_srt:
         srt = os.path.splitext(video)[0] + ".reelcut.srt"
         with open(srt, "w", encoding="utf-8") as f:
@@ -195,7 +195,12 @@ def build_parser():
     p.add_argument("--template", help="CapCut project to clone (default: newest one with a video clip)")
     p.add_argument("--capcut-root", help="CapCut projects folder (default: the standard location)")
     p.add_argument("--landscape", action="store_true", help="16:9 canvas for YouTube long-form")
-    p.add_argument("--punch", type=float, default=1.12, help="zoom on every other cut, 1 = off [1.12]")
+    p.add_argument("--motion", choices=("mix", "push", "punch", "snap", "none"), default="mix",
+                   help="camera moves: mix = slow push-ins, pull-outs, punch-ins, drifts and a quick 0.5 s "
+                        "zoom on questions/numbers (default); push = slow push-in on every clip; punch = "
+                        "static punch-in on every other cut; snap = quick zoom on every clip; none")
+    p.add_argument("--zoom", type=float, default=1.08, help="how far slow push-ins go [1.08]")
+    p.add_argument("--punch", type=float, default=1.12, help="size of punch-ins [1.12]")
     p.add_argument("--pad", type=float, nargs=2, default=(0.15, 0.25), metavar=("BEFORE", "AFTER"))
     p.add_argument("--no-srt", action="store_true", help="don't write an .srt next to the video")
     p.add_argument("--ffprobe", default="ffprobe")

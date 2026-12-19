@@ -145,8 +145,64 @@ def _material_index(materials):
     return idx
 
 
+# ---- motion: keyframe shapes copied from what CapCut itself saves --------------------------
+FRAME = 33333          # one frame at 30 fps, in microseconds
+EASE = 0.42            # CapCut's "Sanfter Ein- und Ausstieg" puts the handles at 42 % of the gap
+STYLES = ("mix", "push", "punch", "snap", "none")
+
+
+def _kf(t, value, curve="Line", left=0.0, right=0.0):
+    return {"id": new_id(), "curveType": curve, "time_offset": int(t),
+            "left_control": {"x": float(left), "y": 0.0}, "right_control": {"x": float(right), "y": 0.0},
+            "values": [float(value)], "string_value": "", "graphID": ""}
+
+
+def _track(prop, points, ease=True):
+    """points: [(source_time_us, value), ...] -> one CapCut keyframe track."""
+    kfs = []
+    for k, (t, v) in enumerate(points):
+        if not ease:
+            kfs.append(_kf(t, v))
+            continue
+        left = -(t - points[k - 1][0]) * EASE if k else 0.0
+        right = (points[k + 1][0] - t) * EASE if k + 1 < len(points) else 0.0
+        kfs.append(_kf(t, v, "FreeCurveInOut", left, right))
+    return {"id": new_id(), "material_id": "", "property_type": prop, "keyframe_list": kfs}
+
+
+def is_strong(clip):
+    """Lines worth a zoom: questions, exclamations, numbers."""
+    text = getattr(getattr(clip, "phrase", None), "text", "") or ""
+    return text.rstrip().endswith(("?", "!")) or any(ch.isdigit() for ch in text)
+
+
+def motion(i, clip, start, dur, base, style="mix", punch=1.12, zoom=1.08):
+    """Return (static_scale, common_keyframes) for clip i. Times are source time (CapCut's rule)."""
+    end = start + max(dur - FRAME, FRAME)          # last keyframe one frame before the clip ends
+    if style == "none":
+        return base, []
+    if style == "punch":
+        return base * (punch if i % 2 else 1.0), []
+    if style == "push":
+        return base, [_track("KFTypeScaleX", [(start, base), (end, base * zoom)])]
+    if style == "snap" or (style == "mix" and is_strong(clip)):
+        snap = start + min(500_000, dur // 2)          # quick 0.5 s zoom onto the strong line, then hold
+        return base, [_track("KFTypeScaleX", [(start, base), (snap, base * (zoom + 0.07)), (end, base * (zoom + 0.09))])]
+    # mix: rotate between slow push-in, punch-in, slow pull-out, push-in with a slight drift
+    kind = i % 4
+    if kind == 0:
+        return base, [_track("KFTypeScaleX", [(start, base), (end, base * zoom)])]
+    if kind == 1:
+        return base * punch, []
+    if kind == 2:
+        return base * zoom, [_track("KFTypeScaleX", [(start, base * zoom), (end, base)])]
+    side = 0.025 if (i // 4) % 2 else -0.025
+    return base * zoom, [_track("KFTypeScaleX", [(start, base * zoom), (end, base * (zoom + 0.04))]),
+                         _track("KFTypePositionX", [(start, 0.0), (end, side)])]
+
+
 def build_content(template, video, clips, src_w, src_h, src_dur, canvas=(1080, 1920), punch=1.12,
-                  media_id=None, timeline_id=None):
+                  media_id=None, timeline_id=None, style="mix", zoom=1.08):
     """Return a new draft_content dict: one camera track with every clip, nothing else."""
     found = _camera_segment(template)
     if not found:
@@ -195,12 +251,14 @@ def build_content(template, video, clips, src_w, src_h, src_dur, canvas=(1080, 1
             c["materials"][kind].append(o)
             refs.append(o["id"])
         s = copy.deepcopy(t_seg)
-        scale = base * (punch if i % 2 else 1.0)   # punch-in on every other jump cut hides it
+        scale, kfs = motion(i, clip, start, dur, base, style, punch, zoom)
         s.update(id=new_id(), material_id=mat["id"], extra_material_refs=refs,
                  source_timerange={"start": start, "duration": dur},
                  target_timerange={"start": t, "duration": dur},
                  speed=1.0, volume=1.0, last_nonzero_volume=1.0, keyframe_refs=[],
-                 common_keyframes=[], render_index=0, track_render_index=0, visible=True, group_id="")
+                 common_keyframes=kfs, render_index=0, track_render_index=0, visible=True, group_id="")
+        if kfs:
+            s["uniform_scale"] = {"on": True, "value": 1.0}
         s["clip"] = dict(s.get("clip") or {}, scale={"x": scale, "y": scale}, rotation=0.0,
                          transform={"x": 0.0, "y": 0.0}, alpha=1.0)
         segs.append(s)
@@ -260,7 +318,7 @@ def _unique_dir(root, name):
 
 
 def write_project(video, clips, name, src_w, src_h, src_dur, root=None, template=None,
-                  canvas=(1080, 1920), punch=1.12, check_running=True):
+                  canvas=(1080, 1920), punch=1.12, check_running=True, style="mix", zoom=1.08):
     """Create a new CapCut project NAME holding the cut. Returns its folder."""
     root = root or default_root()
     if not os.path.isdir(root):
@@ -295,7 +353,7 @@ def write_project(video, clips, name, src_w, src_h, src_dur, root=None, template
             _dump(p, pj + ".bak")
 
     media_id = str(uuid.uuid4())
-    content = build_content(tpl, video, clips, src_w, src_h, src_dur, canvas, punch, media_id, new_tl)
+    content = build_content(tpl, video, clips, src_w, src_h, src_dur, canvas, punch, media_id, new_tl, style, zoom)
     _write_content(proj, new_tl, content)
     _write_meta(root, proj, name, video, content["duration"], src_w, src_h, src_dur, media_id)
     return proj

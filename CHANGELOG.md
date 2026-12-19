@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.0
+- `--motion` for `reelcut capcut`: real keyframe camera moves (eased push-ins, pull-outs, drifts, quick 0.5 s zooms on questions and numbers, punch-ins)
+
 ## 0.3.0
 - `reelcut capcut`: writes the cut straight into a new CapCut desktop project, cloned from one of your own projects, with punch-ins on every other cut
 - `--landscape` for 16:9 long-form (render, batch and CapCut)
