@@ -42,6 +42,25 @@ reelcut cut --plan-file plan.json -o cut.mp4
 reelcut batch ./footage -o ./cuts --captions   # every clip with a same-named .json transcript
 ```
 
+### Straight into CapCut
+
+Close CapCut, then:
+
+```bash
+reelcut capcut take.mp4 take.json --name "Monday video"
+```
+
+reelcut clones one of your own CapCut projects as a template (the newest one with a
+video clip, or `--template NAME`), drops its old clips, texts and looks, and lays every
+kept take on the timeline with a gentle punch-in on every other cut (`--punch 1`
+turns that off). Open CapCut and do the fine cut there. An `.srt` lands next to the
+video for CapCut's subtitle import. reelcut refuses to write while CapCut is running,
+because CapCut rewrites the project when it quits.
+
+### Long-form (16:9)
+
+`--landscape` works for `cut`, `batch` and `capcut` and gives you 1920x1080 for YouTube.
+
 ## How it picks takes
 
 1. Words are grouped into phrases wherever you pause longer than `--gap` (0.7 s).

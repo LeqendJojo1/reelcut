@@ -8,6 +8,7 @@ commands:
   plan        show (and optionally save) the takes reelcut would keep
   cut         render a rough cut (+ SRT captions, optional burned-in captions)
   batch       cut every video in a folder that has a transcript next to it
+  capcut      write the cut straight into a new CapCut desktop project (CapCut must be closed)
   transcribe  get a word transcript from ElevenLabs Scribe (needs ELEVENLABS_API_KEY)
 """
 import argparse
@@ -33,7 +34,8 @@ def _add_take_opts(p):
 
 def _add_render_opts(p):
     p.add_argument("--pad", type=float, nargs=2, default=(0.15, 0.25), metavar=("BEFORE", "AFTER"))
-    p.add_argument("--crop", default="ih*9/16:ih", help="ffmpeg crop w:h[:x:y] (default centre 9:16)")
+    p.add_argument("--crop", help="ffmpeg crop w:h[:x:y] (default: centre 9:16, or 16:9 with --landscape)")
+    p.add_argument("--landscape", action="store_true", help="1920x1080 for YouTube long-form instead of 9:16")
     p.add_argument("--lufs", type=float, default=-14.0, help="target loudness [-14]")
     p.add_argument("--no-denoise", action="store_true")
     p.add_argument("--captions", action="store_true", help="burn word-highlight captions into the video")
@@ -57,8 +59,11 @@ def print_takes(takes):
 def do_render(video, clips, out, o):
     from .render import find_ffmpeg, render
     ff = find_ffmpeg(o.ffmpeg)
-    render(video, clips, out, ffmpeg=ff, crop=o.crop, denoise=not o.no_denoise, lufs=o.lufs,
-           burn_captions=o.captions)
+    from .render import LANDSCAPE_CROP
+    size = (1920, 1080) if o.landscape else (1080, 1920)
+    crop = o.crop or (LANDSCAPE_CROP if o.landscape else "ih*9/16:ih")
+    render(video, clips, out, ffmpeg=ff, crop=crop, denoise=not o.no_denoise, lufs=o.lufs,
+           burn_captions=o.captions, size=size)
     if not o.no_srt:
         with open(os.path.splitext(out)[0] + ".srt", "w", encoding="utf-8") as f:
             f.write(to_srt(clips))
@@ -73,7 +78,7 @@ def cmd_plan(o):
         print("plan saved:", o.save, file=sys.stderr)
 
 
-def cmd_cut(o):
+def resolve_clips(o):
     if o.plan_file:
         video, clips = clips_from_plan(o.plan_file, tuple(o.pad))
         video = o.video or video
@@ -88,7 +93,31 @@ def cmd_cut(o):
         clips = build_clips(takes, tuple(o.pad))
     if not clips:
         raise SystemExit("no takes found - try a lower --similar or --gap")
+    return video, clips
+
+
+def cmd_cut(o):
+    video, clips = resolve_clips(o)
     do_render(video, clips, o.out, o)
+
+
+def cmd_capcut(o):
+    from .capcut import write_project
+    from .render import find_ffmpeg, probe
+    video, clips = resolve_clips(o)
+    video = os.path.abspath(video)
+    w, h, dur = probe(video, find_ffmpeg(o.ffprobe))
+    canvas = (1920, 1080) if o.landscape else (1080, 1920)
+    name = o.name or os.path.splitext(os.path.basename(video))[0] + " reelcut"
+    proj = write_project(video, clips, name, w, h, dur, root=o.capcut_root, template=o.template,
+                         canvas=canvas, punch=o.punch)
+    if not o.no_srt:
+        srt = os.path.splitext(video)[0] + ".reelcut.srt"
+        with open(srt, "w", encoding="utf-8") as f:
+            f.write(to_srt(clips))
+        print("captions:", srt, "(CapCut: Text > Untertitel importieren)", file=sys.stderr)
+    print(f"CapCut project '{os.path.basename(proj)}' -> {proj}")
+    print("open CapCut - the cut is on the timeline.", file=sys.stderr)
 
 
 def find_transcript(video):
@@ -157,6 +186,21 @@ def build_parser():
     _add_take_opts(p)
     _add_render_opts(p)
     p.set_defaults(func=cmd_batch)
+
+    p = sub.add_parser("capcut", help="write the cut into a new CapCut project (close CapCut first)")
+    p.add_argument("video", nargs="?")
+    p.add_argument("transcript", nargs="?")
+    p.add_argument("--plan-file", help="use an (edited) plan from `reelcut plan --save`")
+    p.add_argument("-n", "--name", help="project name (default: '<video> reelcut')")
+    p.add_argument("--template", help="CapCut project to clone (default: newest one with a video clip)")
+    p.add_argument("--capcut-root", help="CapCut projects folder (default: the standard location)")
+    p.add_argument("--landscape", action="store_true", help="16:9 canvas for YouTube long-form")
+    p.add_argument("--punch", type=float, default=1.12, help="zoom on every other cut, 1 = off [1.12]")
+    p.add_argument("--pad", type=float, nargs=2, default=(0.15, 0.25), metavar=("BEFORE", "AFTER"))
+    p.add_argument("--no-srt", action="store_true", help="don't write an .srt next to the video")
+    p.add_argument("--ffprobe", default="ffprobe")
+    _add_take_opts(p)
+    p.set_defaults(func=cmd_capcut)
 
     p = sub.add_parser("transcribe", help="word transcript via ElevenLabs Scribe")
     p.add_argument("video")

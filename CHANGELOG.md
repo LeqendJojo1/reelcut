@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+- `reelcut capcut`: writes the cut straight into a new CapCut desktop project, cloned from one of your own projects, with punch-ins on every other cut
+- `--landscape` for 16:9 long-form (render, batch and CapCut)
+- refuses to touch CapCut projects while CapCut is open; keeps a backup of the project index
+
 ## 0.2.0
 - Subcommands: `plan`, `cut`, `batch`, `transcribe`
 - Word-highlight captions burned into the video (`--captions`) and an `.srt` next to every cut

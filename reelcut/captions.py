@@ -52,8 +52,8 @@ def _ts_ass(t):
 
 ASS_HEADER = """[Script Info]
 ScriptType: v4.00+
-PlayResX: 1080
-PlayResY: 1920
+PlayResX: {w}
+PlayResY: {h}
 WrapStyle: 2
 
 [V4+ Styles]
@@ -69,9 +69,9 @@ def _esc(t):
     return t.replace("\\", "\\\\").replace("{", "(").replace("}", ")")
 
 
-def to_ass(clips, font="Arial", size=78, margin=520, highlight="&H0000E5FF&", upper=True):
+def to_ass(clips, font="Arial", size=78, margin=520, highlight="&H0000E5FF&", upper=True, w=1080, h=1920):
     """Word-highlight captions: the spoken word lights up in `highlight` (ASS BGR colour)."""
-    out = [ASS_HEADER.format(font=font, size=size, margin=margin)]
+    out = [ASS_HEADER.format(font=font, size=size, margin=margin, w=w, h=h)]
     for ch in chunk_words(clips):
         words = [(t.upper() if upper else t) for t, _, _ in ch]
         for k, (_, s, e) in enumerate(ch):
