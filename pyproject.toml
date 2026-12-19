@@ -8,7 +8,7 @@ version = "0.2.0"
 description = "Cut the best take of every sentence from a long phone recording into a 9:16 reel"
 readme = "README.md"
 license = {text = "MIT"}
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 
 [project.scripts]
 reelcut = "reelcut.cli:main"
