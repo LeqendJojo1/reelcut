@@ -4,17 +4,29 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "reelcut"
-version = "0.4.0"
+version = "0.4.1"
 description = "Cut the best take of every sentence from a long phone recording into a 9:16 reel"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
+authors = [{name = "Reelfabrik"}]
+keywords = ["video", "ffmpeg", "short-form", "captions", "capcut", "whisper", "rough-cut", "tiktok", "reels"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Video :: Non-Linear Editor",
+]
 
 [project.scripts]
 reelcut = "reelcut.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/LeqendJojo1/reelcut"
+Issues = "https://github.com/LeqendJojo1/reelcut/issues"
+Changelog = "https://github.com/LeqendJojo1/reelcut/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 test = ["pytest"]

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1
+- Package metadata and a publish workflow for PyPI (not on PyPI yet)
+- Fix: `reelcut capcut` zoomed landscape footage in too far in 9:16 projects
+- Fix: "um" is no longer trimmed as a filler, because it is a regular German word
+
 ## 0.4.0
 - `--motion` for `reelcut capcut`: real keyframe camera moves (eased push-ins, pull-outs, drifts, quick 0.5 s zooms on questions and numbers, punch-ins)
 

@@ -47,6 +47,11 @@ def test_build_content():
     assert c["canvas_config"]["width"] == 1080
 
 
+def test_landscape_source_is_not_zoomed_twice():
+    c = build_content(_template(), "D:/new.mp4", _clips(), 1920, 1080, 60.0, style="none")
+    assert [s["clip"]["scale"]["x"] for s in c["tracks"][0]["segments"]] == [1.0, 1.0, 1.0]
+
+
 def test_write_project(tmp_path):
     root = tmp_path / "drafts"
     tpl = root / "mine"

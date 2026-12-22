@@ -234,7 +234,9 @@ def build_content(template, video, clips, src_w, src_h, src_dur, canvas=(1080, 1
                       "lower_left_x": 0.0, "lower_left_y": 1.0, "lower_right_x": 1.0, "lower_right_y": 1.0}
     c["materials"]["videos"].append(mat)
 
-    base = fit_scale(src_w, src_h, *canvas)
+    # CapCut desktop already fills the canvas at scale 1.0 (a 16:9 clip in a 9:16 project is
+    # cropped to the middle), so 1.0 is the base. fit_scale() is kept for other editors.
+    base = 1.0
     segs, t = [], 0
     for i, clip in enumerate(clips):
         start = int(round(clip.src_start * US))

@@ -29,7 +29,7 @@ def _add_take_opts(p):
     p.add_argument("--gap", type=float, default=0.7, help="pause (s) that splits phrases [0.7]")
     p.add_argument("--similar", type=float, default=0.6, help="0-1, how alike two takes must be to count as a repeat [0.6]")
     p.add_argument("--min-words", type=int, default=2, help="drop shorter fragments [2]")
-    p.add_argument("--keep-fillers", action="store_true", help="don't trim äh/ähm/um at take edges")
+    p.add_argument("--keep-fillers", action="store_true", help="don't trim äh/ähm/uh at take edges")
 
 
 def _add_render_opts(p):

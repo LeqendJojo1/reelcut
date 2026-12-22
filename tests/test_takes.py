@@ -41,6 +41,8 @@ def test_trim_fillers():
     p = trim_fillers(Phrase([W("ähm", 0, 0.2), W("Hallo", 0.3, 0.5), W("äh", 0.6, 0.7)]))
     assert p.text == "Hallo"
     assert trim_fillers(Phrase([W("äh", 0, 0.1)])) is None
+    p = trim_fillers(Phrase([W("Um", 0, 0.2), W("acht", 0.3, 0.5)]))  # a real word in German
+    assert p.text == "Um acht"
 
 
 def test_keeps_last_take_and_drops_broken():

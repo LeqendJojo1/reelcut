@@ -73,7 +73,7 @@ because CapCut rewrites the project when it quits.
 ## How it picks takes
 
 1. Words are grouped into phrases wherever you pause longer than `--gap` (0.7 s).
-2. Filler words at the edges (`äh`, `ähm`, `um`, `uh` …) are trimmed (`--keep-fillers` to keep them).
+2. Filler words at the edges (`äh`, `ähm`, `uh`, `uhm` …) are trimmed (`--keep-fillers` to keep them).
 3. A sentence you say twice in one breath keeps only the second version.
 4. A phrase is dropped if one of the next five phrases is another take of it: either similar text (`--similar`, 0.6) or the same start said in full (`"Sag mal was."` → `"Sag mal was, bei dem jemand widerspricht."`).
 5. Broken takes ending in `...` or `--` and one-word fragments are dropped.

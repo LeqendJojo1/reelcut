@@ -4,7 +4,8 @@ from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 
 # Filler words that are dropped from the start/end of a take (German + English).
-FILLERS = {"äh", "ähm", "öh", "öhm", "hm", "hmm", "mhm", "uh", "um", "uhm", "erm", "ehm"}
+# "um" is missing on purpose: it is a regular German word ("Um acht machen wir auf.").
+FILLERS = {"äh", "ähm", "öh", "öhm", "hm", "hmm", "mhm", "uh", "uhm", "erm", "ehm"}
 
 
 @dataclass
